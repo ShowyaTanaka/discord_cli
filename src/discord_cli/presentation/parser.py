@@ -1,11 +1,21 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 
 class DiscordCliParser:
     def build(self) -> argparse.ArgumentParser:
         parser = argparse.ArgumentParser(description="CLI tool for Discord operations using discord.py")
+        parser.add_argument(
+            "--profile-file-name",
+            type=Path,
+            help="Path to the JSON profile file (default: ./profile.json if present)",
+        )
+        parser.add_argument(
+            "--profile",
+            help="Profile name in the JSON configuration file (default: default)",
+        )
         subparsers = parser.add_subparsers(dest="command", required=True)
 
         subparsers.add_parser("guilds", help="List guilds visible to the bot")
