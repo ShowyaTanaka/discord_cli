@@ -2,10 +2,16 @@ from __future__ import annotations
 
 import json
 
-from discord_cli.models import AuthorSummary, ChannelSummary, GuildSummary, MessageSummary, ThreadSummary
+from discord_cli.models import (
+    AuthorSummary,
+    ChannelSummary,
+    GuildSummary,
+    MessageSummary,
+    ThreadSummary,
+)
 from discord_cli.presentation_model.factory import (
-    build_channel_response,
     build_channel_list_response,
+    build_channel_response,
     build_guild_list_response,
     build_message_list_response,
     build_message_response,
@@ -15,7 +21,9 @@ from discord_cli.presentation_model.serializer import to_json
 
 
 def test_build_guild_list_response_to_json() -> None:
-    response = build_guild_list_response([GuildSummary(guild_id=1, name="test", owner_id=2, member_count=3)])
+    response = build_guild_list_response(
+        [GuildSummary(guild_id=1, name="test", owner_id=2, member_count=3)]
+    )
 
     rendered = json.loads(to_json(response))
 
@@ -34,7 +42,15 @@ def test_build_guild_list_response_to_json() -> None:
 def test_build_channel_list_response_to_json() -> None:
     response = build_channel_list_response(
         10,
-        [ChannelSummary(channel_id=1, name="general", channel_type="text", category_id=None, position=0)],
+        [
+            ChannelSummary(
+                channel_id=1,
+                name="general",
+                channel_type="text",
+                category_id=None,
+                position=0,
+            )
+        ],
     )
 
     rendered = json.loads(to_json(response))
@@ -130,7 +146,13 @@ def test_build_message_response_to_json() -> None:
 
 def test_build_channel_response_to_json() -> None:
     response = build_channel_response(
-        ChannelSummary(channel_id=1, name="general", channel_type="text", category_id=None, position=0)
+        ChannelSummary(
+            channel_id=1,
+            name="general",
+            channel_type="text",
+            category_id=None,
+            position=0,
+        )
     )
 
     rendered = json.loads(to_json(response))
