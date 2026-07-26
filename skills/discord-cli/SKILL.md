@@ -5,11 +5,11 @@ description: Operate Discord servers through this repository's discord-cli with 
 
 # Discord CLI
 
-Run commands from this repository root. Use the selected profile in `profile.json`; pass `--config` when the configuration file is elsewhere.
+Run commands from this repository root. Use the selected profile in `profile.json`; pass `--profile-file-name` when the profile file is elsewhere.
 
 ```bash
 .venv/bin/discord-cli --profile hakai-server guilds
-.venv/bin/discord-cli --config /path/to/profile.json --profile hakai-server guilds
+.venv/bin/discord-cli --profile-file-name /path/to/profile.json --profile hakai-server guilds
 ```
 
 Use `default` only when the user does not name a profile. Do not print, copy, or expose tokens from `profile.json`.

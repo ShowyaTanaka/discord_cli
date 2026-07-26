@@ -23,17 +23,17 @@ DEFAULT_CONFIG_PATH = Path("profile.json")
 def load_settings(
     env_path: str | Path | None = None,
     *,
-    config_path: str | Path | None = None,
+    profile_file_name: str | Path | None = None,
     profile: str | None = None,
 ) -> Settings:
     """Load settings from a selected JSON profile, or legacy environment variables.
 
-    When ``config_path`` is omitted, ``profile.json`` in the current directory
+    When ``profile_file_name`` is omitted, ``profile.json`` in the current directory
     is used if it exists.  This keeps existing .env-based installations working.
     """
-    resolved_config_path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
-    if config_path is not None or (env_path is None and resolved_config_path.is_file()):
-        return _load_json_settings(resolved_config_path, profile or os.getenv("DISCORD_CLI_PROFILE", "default"))
+    profile_file_path = Path(profile_file_name) if profile_file_name is not None else DEFAULT_CONFIG_PATH
+    if profile_file_name is not None or (env_path is None and profile_file_path.is_file()):
+        return _load_json_settings(profile_file_path, profile or os.getenv("DISCORD_CLI_PROFILE", "default"))
 
     if env_path is not None:
         load_dotenv(env_path, override=False)
@@ -52,20 +52,20 @@ def load_settings(
     )
 
 
-def _load_json_settings(config_path: Path, profile_name: str) -> Settings:
+def _load_json_settings(profile_file_path: Path, profile_name: str) -> Settings:
     try:
-        raw_config = json.loads(config_path.read_text(encoding="utf-8"))
+        raw_config = json.loads(profile_file_path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
-        raise ValueError(f"Configuration file not found: {config_path}") from exc
+        raise ValueError(f"Profile file not found: {profile_file_path}") from exc
     except json.JSONDecodeError as exc:
-        raise ValueError(f"Invalid JSON in configuration file {config_path}: {exc.msg}") from exc
+        raise ValueError(f"Invalid JSON in profile file {profile_file_path}: {exc.msg}") from exc
 
     if not isinstance(raw_config, dict):
-        raise ValueError("Configuration file must contain a JSON object.")
+        raise ValueError("Profile file must contain a JSON object.")
 
     profiles = raw_config.get("profiles")
     if not isinstance(profiles, dict):
-        raise ValueError('Configuration file must contain a "profiles" object.')
+        raise ValueError('Profile file must contain a "profiles" object.')
 
     values = profiles.get(profile_name)
     if not isinstance(values, dict):

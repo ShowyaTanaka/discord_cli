@@ -8,9 +8,9 @@ class DiscordCliParser:
     def build(self) -> argparse.ArgumentParser:
         parser = argparse.ArgumentParser(description="CLI tool for Discord operations using discord.py")
         parser.add_argument(
-            "--config",
+            "--profile-file-name",
             type=Path,
-            help="Path to a JSON profile configuration file (default: ./profile.json if present)",
+            help="Path to the JSON profile file (default: ./profile.json if present)",
         )
         parser.add_argument(
             "--profile",

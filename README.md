@@ -17,7 +17,7 @@ cp profile.json.example profile.json
 
 ```bash
 discord-cli --profile work guilds
-discord-cli --config /path/to/profile.json --profile work messages
+discord-cli --profile-file-name /path/to/profile.json --profile work messages
 ```
 
 設定ファイルの形式は次のとおりです。各プロファイルには `DISCORD_BOT_TOKEN` が必須で、ID と取得件数は任意です。
