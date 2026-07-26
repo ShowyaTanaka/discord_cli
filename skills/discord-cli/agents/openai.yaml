@@ -1,0 +1,4 @@
+interface:
+  display_name: "Discord CLI"
+  short_description: "JSONプロファイルを指定してDiscord CLIを安全に実行"
+  default_prompt: "Use $discord-cli to inspect or operate the configured Discord server."

@@ -10,10 +10,32 @@
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env
+cp profile.json.example profile.json
 ```
 
-`.env` に最低限 `DISCORD_BOT_TOKEN` を設定してください。
+`profile.json` で Bot ごとの設定をプロファイルとして管理できます。`default` プロファイルを編集するか、`--profile` で使用するプロファイルを指定してください。
+
+```bash
+discord-cli --profile work guilds
+discord-cli --config /path/to/profile.json --profile work messages
+```
+
+設定ファイルの形式は次のとおりです。各プロファイルには `DISCORD_BOT_TOKEN` が必須で、ID と取得件数は任意です。
+
+```json
+{
+  "profiles": {
+    "default": {
+      "DISCORD_BOT_TOKEN": "your-bot-token",
+      "DEFAULT_GUILD_ID": 123456789012345678,
+      "DEFAULT_CHANNEL_ID": 123456789012345678,
+      "MESSAGE_FETCH_LIMIT": 20
+    }
+  }
+}
+```
+
+設定ファイルを置かない場合は、従来どおり `.env` または環境変数から読み込みます。`DISCORD_CLI_PROFILE` を設定すると `--profile` の既定値を変更できます。
 
 ## 使い方
 

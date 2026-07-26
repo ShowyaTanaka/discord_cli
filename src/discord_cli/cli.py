@@ -22,7 +22,7 @@ def main() -> None:
     args = DiscordCliParser().parse_args()
 
     try:
-        settings = load_settings()
+        settings = load_settings(config_path=args.config, profile=args.profile)
         output = asyncio.run(run_command(args=args, settings=settings))
     except KeyboardInterrupt:
         raise SystemExit(130) from None

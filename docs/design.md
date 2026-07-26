@@ -18,12 +18,12 @@
 - 常駐 Bot ではなくワンショット CLI として実装する
 - `discord.Client.login()` 後に `discord.py` の REST API を利用して処理し、即終了する
 - Gateway キャッシュへの依存を避け、`fetch_guilds`、`fetch_guild`、`fetch_channel`、`fetch_message`、`history` を使う
-- 既存の `~/discord-bot` を参考に、環境変数による設定管理と最小限の Intents 設定を採用する
+- JSON 設定ファイルのプロファイルで Bot ごとの接続情報を管理し、最小限の Intents 設定を採用する
 
 ## モジュール構成
 
 - `src/discord_cli/config.py`
-  - `.env` と環境変数を読み込み、CLI のデフォルト設定を解決する
+  - `profile.json` の選択プロファイルを読み込み、CLI のデフォルト設定を解決する。設定ファイルがない場合は `.env` と環境変数へフォールバックする
 - `src/discord_cli/models.py`
   - Service と Repository 間で扱うドメインデータ構造を定義する
 - `src/discord_cli/repository.py`
