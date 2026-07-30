@@ -79,7 +79,7 @@ def _build_channel_presentation(channel: ChannelSummary) -> ChannelPresentation:
 
 def _build_message_presentation(message: MessageSummary) -> MessagePresentation:
     return MessagePresentation(
-        message_id=message.latest_saved_message_id,
+        message_id=message.message_id,
         channel_id=message.channel_id,
         author=_build_author_presentation(message.author),
         created_at=message.created_at,
