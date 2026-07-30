@@ -7,8 +7,15 @@ import pytest
 from discord_cli.config import load_settings
 
 
-def test_load_settings_reads_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in ("DISCORD_BOT_TOKEN", "DEFAULT_GUILD_ID", "DEFAULT_CHANNEL_ID", "MESSAGE_FETCH_LIMIT"):
+def test_load_settings_reads_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for key in (
+        "DISCORD_BOT_TOKEN",
+        "DEFAULT_GUILD_ID",
+        "DEFAULT_CHANNEL_ID",
+        "MESSAGE_FETCH_LIMIT",
+    ):
         monkeypatch.delenv(key, raising=False)
 
     env_path = tmp_path / ".env"
@@ -32,8 +39,15 @@ def test_load_settings_reads_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert settings.message_fetch_limit == 30
 
 
-def test_load_settings_requires_token(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in ("DISCORD_BOT_TOKEN", "DEFAULT_GUILD_ID", "DEFAULT_CHANNEL_ID", "MESSAGE_FETCH_LIMIT"):
+def test_load_settings_requires_token(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for key in (
+        "DISCORD_BOT_TOKEN",
+        "DEFAULT_GUILD_ID",
+        "DEFAULT_CHANNEL_ID",
+        "MESSAGE_FETCH_LIMIT",
+    ):
         monkeypatch.delenv(key, raising=False)
 
     env_path = tmp_path / ".env"
@@ -43,8 +57,15 @@ def test_load_settings_requires_token(tmp_path: Path, monkeypatch: pytest.Monkey
         load_settings(env_path=env_path)
 
 
-def test_load_settings_rejects_non_positive_limit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in ("DISCORD_BOT_TOKEN", "DEFAULT_GUILD_ID", "DEFAULT_CHANNEL_ID", "MESSAGE_FETCH_LIMIT"):
+def test_load_settings_rejects_non_positive_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for key in (
+        "DISCORD_BOT_TOKEN",
+        "DEFAULT_GUILD_ID",
+        "DEFAULT_CHANNEL_ID",
+        "MESSAGE_FETCH_LIMIT",
+    ):
         monkeypatch.delenv(key, raising=False)
 
     env_path = tmp_path / ".env"
@@ -58,7 +79,9 @@ def test_load_settings_rejects_non_positive_limit(tmp_path: Path, monkeypatch: p
         encoding="utf-8",
     )
 
-    with pytest.raises(ValueError, match="MESSAGE_FETCH_LIMIT must be a positive integer."):
+    with pytest.raises(
+        ValueError, match="MESSAGE_FETCH_LIMIT must be a positive integer."
+    ):
         load_settings(env_path=env_path)
 
 

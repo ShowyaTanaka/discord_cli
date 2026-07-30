@@ -2,8 +2,18 @@ from __future__ import annotations
 
 import discord
 
-from discord_cli.mapper import to_channel_summary, to_guild_summary, to_message_summary, to_thread_summary
-from discord_cli.models import ChannelSummary, GuildSummary, MessageSummary, ThreadSummary
+from discord_cli.mapper import (
+    to_channel_summary,
+    to_guild_summary,
+    to_message_summary,
+    to_thread_summary,
+)
+from discord_cli.models import (
+    ChannelSummary,
+    GuildSummary,
+    MessageSummary,
+    ThreadSummary,
+)
 
 
 class DiscordRepository:
@@ -36,11 +46,17 @@ class DiscordRepository:
     async def list_channels(self, guild_id: int) -> list[ChannelSummary]:
         guild = await self._client.fetch_guild(guild_id)
         channels = await guild.fetch_channels()
-        return [to_channel_summary(channel) for channel in sorted(channels, key=_channel_sort_key)]
+        return [
+            to_channel_summary(channel)
+            for channel in sorted(channels, key=_channel_sort_key)
+        ]
 
     async def list_messages(self, channel_id: int, limit: int) -> list[MessageSummary]:
         channel = await self._fetch_messageable_channel(channel_id)
-        messages = [to_message_summary(message) async for message in channel.history(limit=limit)]
+        messages = [
+            to_message_summary(message)
+            async for message in channel.history(limit=limit)
+        ]
         messages.reverse()
         return messages
 
@@ -122,7 +138,9 @@ class DiscordRepository:
 
         raise TypeError(f"Channel {channel_id} does not support thread creation.")
 
-    async def _fetch_messageable_channel(self, channel_id: int) -> discord.abc.Messageable:
+    async def _fetch_messageable_channel(
+        self, channel_id: int
+    ) -> discord.abc.Messageable:
         channel = await self._client.fetch_channel(channel_id)
         if not isinstance(channel, discord.abc.Messageable):
             raise TypeError(f"Channel {channel_id} does not support messages.")
@@ -141,17 +159,27 @@ class DiscordRepository:
         reason: str | None,
     ) -> ThreadSummary:
         if message_id is None and not private:
-            raise ValueError("Text channel thread creation requires --message-id or --private.")
+            raise ValueError(
+                "Text channel thread creation requires --message-id or --private."
+            )
         if message_id is not None and private:
-            raise ValueError("Use either --message-id for public thread or --private for private thread, not both.")
+            raise ValueError(
+                "Use either --message-id for public thread or --private for private thread, not both."
+            )
 
         thread_type = discord.ChannelType.private_thread if private else None
-        message = await channel.fetch_message(message_id) if message_id is not None else None
+        message = (
+            await channel.fetch_message(message_id) if message_id is not None else None
+        )
 
         thread = await channel.create_thread(
             name=name,
             message=message,
-            auto_archive_duration=auto_archive_duration if auto_archive_duration is not None else discord.utils.MISSING,
+            auto_archive_duration=(
+                auto_archive_duration
+                if auto_archive_duration is not None
+                else discord.utils.MISSING
+            ),
             type=thread_type,
             reason=reason,
             invitable=invitable,
@@ -175,7 +203,11 @@ class DiscordRepository:
         thread_with_message = await channel.create_thread(
             name=name,
             content=content,
-            auto_archive_duration=auto_archive_duration if auto_archive_duration is not None else discord.utils.MISSING,
+            auto_archive_duration=(
+                auto_archive_duration
+                if auto_archive_duration is not None
+                else discord.utils.MISSING
+            ),
             slowmode_delay=slowmode_delay,
             reason=reason,
         )
@@ -183,4 +215,8 @@ class DiscordRepository:
 
 
 def _channel_sort_key(channel: discord.abc.GuildChannel) -> tuple[int, int, int]:
-    return (getattr(channel, "category_id", 0) or 0, getattr(channel, "position", 0), channel.id)
+    return (
+        getattr(channel, "category_id", 0) or 0,
+        getattr(channel, "position", 0),
+        channel.id,
+    )

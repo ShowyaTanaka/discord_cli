@@ -7,8 +7,8 @@ import discord
 from discord_cli.config import Settings, load_settings
 from discord_cli.presentation.parser import DiscordCliParser
 from discord_cli.presentation_model.factory import (
-    build_channel_response,
     build_channel_list_response,
+    build_channel_response,
     build_guild_list_response,
     build_message_list_response,
     build_message_response,
@@ -22,7 +22,9 @@ def main() -> None:
     args = DiscordCliParser().parse_args()
 
     try:
-        settings = load_settings(profile_file_name=args.profile_file_name, profile=args.profile)
+        settings = load_settings(
+            profile_file_name=args.profile_file_name, profile=args.profile
+        )
         output = asyncio.run(run_command(args=args, settings=settings))
     except KeyboardInterrupt:
         raise SystemExit(130) from None
@@ -41,12 +43,18 @@ async def run_command(args, settings: Settings) -> str:
             return to_json(build_guild_list_response(guilds))
 
         if args.command == "channels":
-            guild_id = _resolve_id(args.guild_id, settings.default_guild_id, env_name="DEFAULT_GUILD_ID")
+            guild_id = _resolve_id(
+                args.guild_id, settings.default_guild_id, env_name="DEFAULT_GUILD_ID"
+            )
             channels = await service.list_channels(guild_id)
             return to_json(build_channel_list_response(guild_id, channels))
 
         if args.command == "messages":
-            channel_id = _resolve_id(args.channel_id, settings.default_channel_id, env_name="DEFAULT_CHANNEL_ID")
+            channel_id = _resolve_id(
+                args.channel_id,
+                settings.default_channel_id,
+                env_name="DEFAULT_CHANNEL_ID",
+            )
             limit = args.limit or settings.message_fetch_limit
             if limit <= 0:
                 raise ValueError("--limit must be a positive integer.")
@@ -54,17 +62,27 @@ async def run_command(args, settings: Settings) -> str:
             return to_json(build_message_list_response(channel_id, messages))
 
         if args.command == "message":
-            channel_id = _resolve_id(args.channel_id, settings.default_channel_id, env_name="DEFAULT_CHANNEL_ID")
+            channel_id = _resolve_id(
+                args.channel_id,
+                settings.default_channel_id,
+                env_name="DEFAULT_CHANNEL_ID",
+            )
             message = await service.get_message(channel_id, args.message_id)
             return to_json(build_message_response(message))
 
         if args.command == "post":
-            channel_id = _resolve_id(args.channel_id, settings.default_channel_id, env_name="DEFAULT_CHANNEL_ID")
+            channel_id = _resolve_id(
+                args.channel_id,
+                settings.default_channel_id,
+                env_name="DEFAULT_CHANNEL_ID",
+            )
             message = await service.post_message(channel_id, args.message)
             return to_json(build_message_response(message))
 
         if args.command == "create-channel":
-            guild_id = _resolve_id(args.guild_id, settings.default_guild_id, env_name="DEFAULT_GUILD_ID")
+            guild_id = _resolve_id(
+                args.guild_id, settings.default_guild_id, env_name="DEFAULT_GUILD_ID"
+            )
             channel = await service.create_text_channel(
                 guild_id,
                 args.name,
@@ -77,7 +95,11 @@ async def run_command(args, settings: Settings) -> str:
             return to_json(build_channel_response(channel))
 
         if args.command == "create-thread":
-            channel_id = _resolve_id(args.channel_id, settings.default_channel_id, env_name="DEFAULT_CHANNEL_ID")
+            channel_id = _resolve_id(
+                args.channel_id,
+                settings.default_channel_id,
+                env_name="DEFAULT_CHANNEL_ID",
+            )
             thread = await service.create_thread(
                 channel_id,
                 args.name,

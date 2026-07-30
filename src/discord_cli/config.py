@@ -31,9 +31,17 @@ def load_settings(
     When ``profile_file_name`` is omitted, ``profile.json`` in the current directory
     is used if it exists.  This keeps existing .env-based installations working.
     """
-    profile_file_path = Path(profile_file_name) if profile_file_name is not None else DEFAULT_CONFIG_PATH
-    if profile_file_name is not None or (env_path is None and profile_file_path.is_file()):
-        return _load_json_settings(profile_file_path, profile or os.getenv("DISCORD_CLI_PROFILE", "default"))
+    profile_file_path = (
+        Path(profile_file_name)
+        if profile_file_name is not None
+        else DEFAULT_CONFIG_PATH
+    )
+    if profile_file_name is not None or (
+        env_path is None and profile_file_path.is_file()
+    ):
+        return _load_json_settings(
+            profile_file_path, profile or os.getenv("DISCORD_CLI_PROFILE", "default")
+        )
 
     if env_path is not None:
         load_dotenv(env_path, override=False)
@@ -42,7 +50,9 @@ def load_settings(
 
     token = os.getenv("DISCORD_BOT_TOKEN", "").strip()
     if not token:
-        raise ValueError("DISCORD_BOT_TOKEN is required. Set it in .env or environment variables.")
+        raise ValueError(
+            "DISCORD_BOT_TOKEN is required. Set it in .env or environment variables."
+        )
 
     return Settings(
         token=token,
@@ -58,7 +68,9 @@ def _load_json_settings(profile_file_path: Path, profile_name: str) -> Settings:
     except FileNotFoundError as exc:
         raise ValueError(f"Profile file not found: {profile_file_path}") from exc
     except json.JSONDecodeError as exc:
-        raise ValueError(f"Invalid JSON in profile file {profile_file_path}: {exc.msg}") from exc
+        raise ValueError(
+            f"Invalid JSON in profile file {profile_file_path}: {exc.msg}"
+        ) from exc
 
     if not isinstance(raw_config, dict):
         raise ValueError("Profile file must contain a JSON object.")
@@ -70,7 +82,9 @@ def _load_json_settings(profile_file_path: Path, profile_name: str) -> Settings:
     values = profiles.get(profile_name)
     if not isinstance(values, dict):
         available = ", ".join(sorted(str(name) for name in profiles)) or "(none)"
-        raise ValueError(f'Profile "{profile_name}" was not found. Available profiles: {available}')
+        raise ValueError(
+            f'Profile "{profile_name}" was not found. Available profiles: {available}'
+        )
 
     token = _read_profile_string(values, "DISCORD_BOT_TOKEN")
     if not token:
@@ -80,7 +94,9 @@ def _load_json_settings(profile_file_path: Path, profile_name: str) -> Settings:
         token=token,
         default_guild_id=_read_profile_optional_int(values, "DEFAULT_GUILD_ID"),
         default_channel_id=_read_profile_optional_int(values, "DEFAULT_CHANNEL_ID"),
-        message_fetch_limit=_read_profile_positive_int(values, "MESSAGE_FETCH_LIMIT", default=20),
+        message_fetch_limit=_read_profile_positive_int(
+            values, "MESSAGE_FETCH_LIMIT", default=20
+        ),
     )
 
 

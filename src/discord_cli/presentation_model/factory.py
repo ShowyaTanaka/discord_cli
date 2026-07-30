@@ -1,11 +1,17 @@
 from __future__ import annotations
 
-from discord_cli.models import AuthorSummary, ChannelSummary, GuildSummary, MessageSummary, ThreadSummary
+from discord_cli.models import (
+    AuthorSummary,
+    ChannelSummary,
+    GuildSummary,
+    MessageSummary,
+    ThreadSummary,
+)
 from discord_cli.presentation_model.responses import (
     AuthorPresentation,
-    ChannelResponse,
     ChannelListResponse,
     ChannelPresentation,
+    ChannelResponse,
     GuildListResponse,
     GuildPresentation,
     MessageListResponse,
@@ -17,17 +23,23 @@ from discord_cli.presentation_model.responses import (
 
 
 def build_guild_list_response(guilds: list[GuildSummary]) -> GuildListResponse:
-    return GuildListResponse(guilds=[_build_guild_presentation(guild) for guild in guilds])
+    return GuildListResponse(
+        guilds=[_build_guild_presentation(guild) for guild in guilds]
+    )
 
 
-def build_channel_list_response(guild_id: int, channels: list[ChannelSummary]) -> ChannelListResponse:
+def build_channel_list_response(
+    guild_id: int, channels: list[ChannelSummary]
+) -> ChannelListResponse:
     return ChannelListResponse(
         guild_id=guild_id,
         channels=[_build_channel_presentation(channel) for channel in channels],
     )
 
 
-def build_message_list_response(channel_id: int, messages: list[MessageSummary]) -> MessageListResponse:
+def build_message_list_response(
+    channel_id: int, messages: list[MessageSummary]
+) -> MessageListResponse:
     return MessageListResponse(
         channel_id=channel_id,
         messages=[_build_message_presentation(message) for message in messages],

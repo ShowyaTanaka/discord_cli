@@ -4,7 +4,13 @@ from datetime import UTC
 
 import discord
 
-from discord_cli.models import AuthorSummary, ChannelSummary, GuildSummary, MessageSummary, ThreadSummary
+from discord_cli.models import (
+    AuthorSummary,
+    ChannelSummary,
+    GuildSummary,
+    MessageSummary,
+    ThreadSummary,
+)
 
 
 def to_guild_summary(guild: discord.Guild) -> GuildSummary:
@@ -32,7 +38,9 @@ def to_message_summary(message: discord.Message) -> MessageSummary:
         channel_id=message.channel.id,
         author=to_author_summary(message.author),
         created_at=message.created_at.astimezone(UTC).isoformat(),
-        edited_at=message.edited_at.astimezone(UTC).isoformat() if message.edited_at else None,
+        edited_at=(
+            message.edited_at.astimezone(UTC).isoformat() if message.edited_at else None
+        ),
         content=message.content,
         jump_url=message.jump_url,
     )
