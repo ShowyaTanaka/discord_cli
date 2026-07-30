@@ -67,9 +67,7 @@ async def run_command(args, settings: Settings) -> str:
                 settings.default_channel_id,
                 env_name="DEFAULT_CHANNEL_ID",
             )
-            message = await service.get_message(
-                channel_id, args.latest_saved_message_id
-            )
+            message = await service.get_message(channel_id, args.message_id)
             return to_json(build_message_response(message))
 
         if args.command == "post":
@@ -105,7 +103,7 @@ async def run_command(args, settings: Settings) -> str:
             thread = await service.create_thread(
                 channel_id,
                 args.name,
-                message_id=args.latest_saved_message_id,
+                message_id=args.message_id,
                 content=args.content,
                 auto_archive_duration=args.auto_archive_duration,
                 private=args.private,
