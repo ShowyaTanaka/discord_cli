@@ -2,21 +2,12 @@ from __future__ import annotations
 
 import json
 
-from discord_cli.models import (
-    AuthorSummary,
-    ChannelSummary,
-    GuildSummary,
-    MessageSummary,
-    ThreadSummary,
-)
+from discord_cli.models import (AuthorSummary, ChannelSummary, GuildSummary,
+                                MessageSummary, ThreadSummary)
 from discord_cli.presentation_model.factory import (
-    build_channel_list_response,
-    build_channel_response,
-    build_guild_list_response,
-    build_message_list_response,
-    build_message_response,
-    build_thread_response,
-)
+    build_channel_list_response, build_channel_response,
+    build_guild_list_response, build_message_list_response,
+    build_message_response, build_thread_response)
 from discord_cli.presentation_model.serializer import to_json
 
 

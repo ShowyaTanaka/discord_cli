@@ -2,18 +2,10 @@ from __future__ import annotations
 
 import discord
 
-from discord_cli.mapper import (
-    to_channel_summary,
-    to_guild_summary,
-    to_message_summary,
-    to_thread_summary,
-)
-from discord_cli.models import (
-    ChannelSummary,
-    GuildSummary,
-    MessageSummary,
-    ThreadSummary,
-)
+from discord_cli.mapper import (to_channel_summary, to_guild_summary,
+                                to_message_summary, to_thread_summary)
+from discord_cli.models import (ChannelSummary, GuildSummary, MessageSummary,
+                                ThreadSummary)
 
 
 class DiscordRepository:

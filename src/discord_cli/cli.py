@@ -7,13 +7,9 @@ import discord
 from discord_cli.config import Settings, load_settings
 from discord_cli.presentation.parser import DiscordCliParser
 from discord_cli.presentation_model.factory import (
-    build_channel_list_response,
-    build_channel_response,
-    build_guild_list_response,
-    build_message_list_response,
-    build_message_response,
-    build_thread_response,
-)
+    build_channel_list_response, build_channel_response,
+    build_guild_list_response, build_message_list_response,
+    build_message_response, build_thread_response)
 from discord_cli.presentation_model.serializer import to_json
 from discord_cli.service import DiscordService
 
