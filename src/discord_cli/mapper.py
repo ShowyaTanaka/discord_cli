@@ -4,13 +4,8 @@ from datetime import UTC
 
 import discord
 
-from discord_cli.models import (
-    AuthorSummary,
-    ChannelSummary,
-    GuildSummary,
-    MessageSummary,
-    ThreadSummary,
-)
+from discord_cli.models import (AuthorSummary, ChannelSummary, GuildSummary,
+                                MessageSummary, ThreadSummary)
 
 
 def to_guild_summary(guild: discord.Guild) -> GuildSummary:

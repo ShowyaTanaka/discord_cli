@@ -1,11 +1,7 @@
 from __future__ import annotations
 
-from discord_cli.models import (
-    ChannelSummary,
-    GuildSummary,
-    MessageSummary,
-    ThreadSummary,
-)
+from discord_cli.models import (ChannelSummary, GuildSummary, MessageSummary,
+                                ThreadSummary)
 from discord_cli.repository import DiscordRepository
 
 

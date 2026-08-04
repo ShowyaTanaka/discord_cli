@@ -1,25 +1,18 @@
 from __future__ import annotations
 
-from discord_cli.models import (
-    AuthorSummary,
-    ChannelSummary,
-    GuildSummary,
-    MessageSummary,
-    ThreadSummary,
-)
-from discord_cli.presentation_model.responses import (
-    AuthorPresentation,
-    ChannelListResponse,
-    ChannelPresentation,
-    ChannelResponse,
-    GuildListResponse,
-    GuildPresentation,
-    MessageListResponse,
-    MessagePresentation,
-    MessageResponse,
-    ThreadPresentation,
-    ThreadResponse,
-)
+from discord_cli.models import (AuthorSummary, ChannelSummary, GuildSummary,
+                                MessageSummary, ThreadSummary)
+from discord_cli.presentation_model.responses import (AuthorPresentation,
+                                                      ChannelListResponse,
+                                                      ChannelPresentation,
+                                                      ChannelResponse,
+                                                      GuildListResponse,
+                                                      GuildPresentation,
+                                                      MessageListResponse,
+                                                      MessagePresentation,
+                                                      MessageResponse,
+                                                      ThreadPresentation,
+                                                      ThreadResponse)
 
 
 def build_guild_list_response(guilds: list[GuildSummary]) -> GuildListResponse:
