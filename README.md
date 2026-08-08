@@ -49,6 +49,8 @@ discord-cli create-channel --guild-id 123456789012345678 --name "ops-log"
 discord-cli create-thread --channel-id 123456789012345678 --name "investigation" --private
 ```
 
+`messages` は100件ごとに2秒待機してから次の履歴ページを取得します。大きな件数の取得時に Discord API へのリクエストが集中することを防ぐためです。
+
 `python -m discord_cli ...` でも同じように実行できます。
 
 出力例:
