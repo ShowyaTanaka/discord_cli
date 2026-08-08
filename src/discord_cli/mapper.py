@@ -4,8 +4,9 @@ from datetime import UTC
 
 import discord
 
-from discord_cli.models import (AuthorSummary, ChannelSummary, GuildSummary,
-                                MessageSummary, ThreadSummary)
+from discord_cli.models import (AttachmentSummary, AuthorSummary,
+                                ChannelSummary, GuildSummary, MessageSummary,
+                                ThreadSummary)
 
 
 def to_guild_summary(guild: discord.Guild) -> GuildSummary:
@@ -38,6 +39,9 @@ def to_message_summary(message: discord.Message) -> MessageSummary:
         ),
         content=message.content,
         jump_url=message.jump_url,
+        attachments=[
+            to_attachment_summary(attachment) for attachment in message.attachments
+        ],
     )
 
 
@@ -50,6 +54,21 @@ def to_author_summary(author: discord.abc.User) -> AuthorSummary:
         bot=getattr(author, "bot", False),
         discriminator=getattr(author, "discriminator", "0000"),
         avatar_url=str(avatar.url) if avatar is not None else None,
+    )
+
+
+def to_attachment_summary(attachment: discord.Attachment) -> AttachmentSummary:
+    return AttachmentSummary(
+        attachment_id=attachment.id,
+        filename=attachment.filename,
+        url=attachment.url,
+        proxy_url=attachment.proxy_url,
+        size=attachment.size,
+        content_type=attachment.content_type,
+        width=attachment.width,
+        height=attachment.height,
+        description=attachment.description,
+        ephemeral=attachment.ephemeral,
     )
 
 

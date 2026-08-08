@@ -31,6 +31,20 @@ class AuthorSummary:
 
 
 @dataclass(frozen=True)
+class AttachmentSummary:
+    attachment_id: int
+    filename: str
+    url: str
+    proxy_url: str
+    size: int
+    content_type: str | None
+    width: int | None
+    height: int | None
+    description: str | None
+    ephemeral: bool
+
+
+@dataclass(frozen=True)
 class MessageSummary:
     message_id: int
     channel_id: int
@@ -39,6 +53,7 @@ class MessageSummary:
     edited_at: str | None
     content: str
     jump_url: str
+    attachments: list[AttachmentSummary]
 
 
 @dataclass(frozen=True)
