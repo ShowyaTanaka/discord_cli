@@ -43,6 +43,20 @@ class AuthorPresentation:
 
 
 @dataclass(frozen=True)
+class AttachmentPresentation:
+    attachment_id: int
+    filename: str
+    url: str
+    proxy_url: str
+    size: int
+    content_type: str | None
+    width: int | None
+    height: int | None
+    description: str | None
+    ephemeral: bool
+
+
+@dataclass(frozen=True)
 class MessagePresentation:
     message_id: int
     channel_id: int
@@ -51,6 +65,7 @@ class MessagePresentation:
     edited_at: str | None
     content: str
     jump_url: str
+    attachments: list[AttachmentPresentation]
 
 
 @dataclass(frozen=True)

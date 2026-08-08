@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import json
 
-from discord_cli.models import (AuthorSummary, ChannelSummary, GuildSummary,
-                                MessageSummary, ThreadSummary)
+from discord_cli.models import (AttachmentSummary, AuthorSummary,
+                                ChannelSummary, GuildSummary, MessageSummary,
+                                ThreadSummary)
 from discord_cli.presentation_model.factory import (
     build_channel_list_response, build_channel_response,
     build_guild_list_response, build_message_list_response,
@@ -79,6 +80,20 @@ def test_build_message_list_response_to_json() -> None:
                 edited_at=None,
                 content="hello\nworld",
                 jump_url="https://discord.com/channels/1/2/3",
+                attachments=[
+                    AttachmentSummary(
+                        attachment_id=4,
+                        filename="report.pdf",
+                        url="https://cdn.discordapp.com/attachments/report.pdf",
+                        proxy_url="https://media.discordapp.net/attachments/report.pdf",
+                        size=1024,
+                        content_type="application/pdf",
+                        width=None,
+                        height=None,
+                        description="Monthly report",
+                        ephemeral=False,
+                    )
+                ],
             )
         ],
     )
@@ -103,6 +118,20 @@ def test_build_message_list_response_to_json() -> None:
                 "edited_at": None,
                 "content": "hello\nworld",
                 "jump_url": "https://discord.com/channels/1/2/3",
+                "attachments": [
+                    {
+                        "attachment_id": 4,
+                        "filename": "report.pdf",
+                        "url": "https://cdn.discordapp.com/attachments/report.pdf",
+                        "proxy_url": "https://media.discordapp.net/attachments/report.pdf",
+                        "size": 1024,
+                        "content_type": "application/pdf",
+                        "width": None,
+                        "height": None,
+                        "description": "Monthly report",
+                        "ephemeral": False,
+                    }
+                ],
             }
         ],
     }
@@ -125,6 +154,7 @@ def test_build_message_response_to_json() -> None:
             edited_at=None,
             content="hello",
             jump_url="https://discord.com/channels/1/2/3",
+            attachments=[],
         )
     )
 

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from discord_cli.models import (AuthorSummary, ChannelSummary, GuildSummary,
-                                MessageSummary, ThreadSummary)
-from discord_cli.presentation_model.responses import (AuthorPresentation,
+from discord_cli.models import (AttachmentSummary, AuthorSummary,
+                                ChannelSummary, GuildSummary, MessageSummary,
+                                ThreadSummary)
+from discord_cli.presentation_model.responses import (AttachmentPresentation,
+                                                      AuthorPresentation,
                                                       ChannelListResponse,
                                                       ChannelPresentation,
                                                       ChannelResponse,
@@ -79,6 +81,10 @@ def _build_message_presentation(message: MessageSummary) -> MessagePresentation:
         edited_at=message.edited_at,
         content=message.content,
         jump_url=message.jump_url,
+        attachments=[
+            _build_attachment_presentation(attachment)
+            for attachment in message.attachments
+        ],
     )
 
 
@@ -90,6 +96,23 @@ def _build_author_presentation(author: AuthorSummary) -> AuthorPresentation:
         bot=author.bot,
         discriminator=author.discriminator,
         avatar_url=author.avatar_url,
+    )
+
+
+def _build_attachment_presentation(
+    attachment: AttachmentSummary,
+) -> AttachmentPresentation:
+    return AttachmentPresentation(
+        attachment_id=attachment.attachment_id,
+        filename=attachment.filename,
+        url=attachment.url,
+        proxy_url=attachment.proxy_url,
+        size=attachment.size,
+        content_type=attachment.content_type,
+        width=attachment.width,
+        height=attachment.height,
+        description=attachment.description,
+        ephemeral=attachment.ephemeral,
     )
 
 

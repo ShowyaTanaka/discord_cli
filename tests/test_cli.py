@@ -105,4 +105,5 @@ def _message_summary(channel_id: int, message_id: int) -> MessageSummary:
         edited_at=None,
         content="test",
         jump_url="https://discord.com/channels/1/2/3",
+        attachments=[],
     )
