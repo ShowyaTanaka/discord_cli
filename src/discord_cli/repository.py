@@ -1,14 +1,31 @@
 from __future__ import annotations
 
+import asyncio
+
 import discord
 
-from discord_cli.mapper import (to_channel_summary, to_guild_summary,
-                                to_message_summary, to_thread_summary)
-from discord_cli.models import (ChannelSummary, GuildSummary, MessageSummary,
-                                ThreadSummary)
+from discord_cli.mapper import (
+    to_channel_summary,
+    to_guild_summary,
+    to_message_summary,
+    to_thread_summary,
+)
+from discord_cli.models import (
+    ChannelSummary,
+    GuildSummary,
+    MessageSummary,
+    ThreadSummary,
+)
 
 
 class DiscordRepository:
+    """Discord API access for one CLI invocation."""
+
+    # Discord history requests are paginated in batches of up to 100 messages.
+    # Keep a conservative pause between pages so large CLI reads do not burst the
+    # channel-history endpoint.
+    MESSAGE_HISTORY_PAGE_INTERVAL_SECONDS = 2.0
+
     def __init__(self) -> None:
         intents = discord.Intents.none()
         intents.guilds = True
@@ -45,10 +62,27 @@ class DiscordRepository:
 
     async def list_messages(self, channel_id: int, limit: int) -> list[MessageSummary]:
         channel = await self._fetch_messageable_channel(channel_id)
-        messages = [
-            to_message_summary(message)
-            async for message in channel.history(limit=limit)
-        ]
+        messages: list[MessageSummary] = []
+        before: discord.Object | None = None
+        remaining = limit
+
+        while remaining > 0:
+            page_limit = min(remaining, 100)
+            page = [
+                message
+                async for message in channel.history(limit=page_limit, before=before)
+            ]
+            if not page:
+                break
+
+            messages.extend(to_message_summary(message) for message in page)
+            remaining -= len(page)
+            if len(page) < page_limit or remaining == 0:
+                break
+
+            before = discord.Object(id=page[-1].id)
+            await asyncio.sleep(self.MESSAGE_HISTORY_PAGE_INTERVAL_SECONDS)
+
         messages.reverse()
         return messages
 
