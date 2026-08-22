@@ -4,7 +4,7 @@ import asyncio
 
 import discord
 
-from discord_cli.config import Settings, load_settings
+from discord_cli.config import CrudOperation, Settings, load_settings
 from discord_cli.presentation.parser import DiscordCliParser
 from discord_cli.presentation_model.factory import (
     build_channel_list_response, build_channel_response,
@@ -31,6 +31,12 @@ def main() -> None:
 
 
 async def run_command(args, settings: Settings) -> str:
+    required_operation = _operation_for_command(args.command)
+    if required_operation not in settings.allowed_operations:
+        raise ValueError(
+            f'Operation "{required_operation.value}" is not allowed by this profile.'
+        )
+
     async with DiscordService() as service:
         await service.login(settings.token)
 
@@ -118,3 +124,19 @@ def _resolve_id(cli_value: int | None, default_value: int | None, env_name: str)
     if default_value is not None:
         return default_value
     raise ValueError(f"Missing required ID. Pass the CLI option or set {env_name}.")
+
+
+def _operation_for_command(command: str) -> CrudOperation:
+    command_operations = {
+        "guilds": CrudOperation.READ,
+        "channels": CrudOperation.READ,
+        "messages": CrudOperation.READ,
+        "message": CrudOperation.READ,
+        "post": CrudOperation.CREATE,
+        "create-channel": CrudOperation.CREATE,
+        "create-thread": CrudOperation.CREATE,
+    }
+    try:
+        return command_operations[command]
+    except KeyError as exc:
+        raise ValueError(f"Unsupported command: {command}") from exc

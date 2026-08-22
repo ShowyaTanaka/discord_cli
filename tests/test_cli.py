@@ -4,15 +4,17 @@ import asyncio
 from types import SimpleNamespace
 
 import discord_cli.cli as cli
-from discord_cli.config import Settings
+from discord_cli.config import CrudOperation, Settings
 from discord_cli.models import AuthorSummary, MessageSummary, ThreadSummary
 
 
 class DummyDiscordService:
     def __init__(self) -> None:
         self.message_id: int | None = None
+        self.entered = False
 
     async def __aenter__(self) -> DummyDiscordService:
+        self.entered = True
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:
@@ -80,12 +82,45 @@ def test_create_thread_command_passes_message_id_to_service(monkeypatch) -> None
     assert service.message_id == 2
 
 
-def _settings() -> Settings:
+def test_run_command_blocks_disallowed_operation_before_login(monkeypatch) -> None:
+    service = DummyDiscordService()
+    monkeypatch.setattr(cli, "DiscordService", lambda: service)
+
+    try:
+        asyncio.run(
+            cli.run_command(
+                args=SimpleNamespace(command="post", channel_id=1, message="test"),
+                settings=_settings(allowed_operations=frozenset({CrudOperation.READ})),
+            )
+        )
+    except ValueError as exc:
+        assert str(exc) == 'Operation "create" is not allowed by this profile.'
+    else:
+        raise AssertionError("Expected a permission error")
+
+    assert service.entered is False
+
+
+def test_operation_for_command_classifies_existing_commands() -> None:
+    assert cli._operation_for_command("guilds") == CrudOperation.READ
+    assert cli._operation_for_command("message") == CrudOperation.READ
+    assert cli._operation_for_command("post") == CrudOperation.CREATE
+    assert cli._operation_for_command("create-thread") == CrudOperation.CREATE
+
+
+def _settings(
+    *, allowed_operations: frozenset[CrudOperation] | None = None
+) -> Settings:
     return Settings(
         token="test-token",
         default_guild_id=None,
         default_channel_id=None,
         message_fetch_limit=20,
+        allowed_operations=(
+            allowed_operations
+            if allowed_operations is not None
+            else frozenset(CrudOperation)
+        ),
     )
 
 
