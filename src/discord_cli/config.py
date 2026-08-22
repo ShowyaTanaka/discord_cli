@@ -2,11 +2,24 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 from dotenv import load_dotenv
+
+
+class CrudOperation(StrEnum):
+    """Operations that can be permitted for a CLI profile."""
+
+    CREATE = "create"
+    READ = "read"
+    UPDATE = "update"
+    DELETE = "delete"
+
+
+ALL_CRUD_OPERATIONS = frozenset(CrudOperation)
 
 
 @dataclass(frozen=True)
@@ -15,6 +28,9 @@ class Settings:
     default_guild_id: int | None
     default_channel_id: int | None
     message_fetch_limit: int
+    allowed_operations: frozenset[CrudOperation] = field(
+        default_factory=lambda: ALL_CRUD_OPERATIONS
+    )
 
 
 DEFAULT_CONFIG_PATH = Path("profile.json")
@@ -97,6 +113,7 @@ def _load_json_settings(profile_file_path: Path, profile_name: str) -> Settings:
         message_fetch_limit=_read_profile_positive_int(
             values, "MESSAGE_FETCH_LIMIT", default=20
         ),
+        allowed_operations=_read_profile_allowed_operations(values),
     )
 
 
@@ -130,6 +147,32 @@ def _read_profile_positive_int(values: dict[str, Any], name: str, default: int) 
     if value <= 0:
         raise ValueError(f"{name} must be a positive integer.")
     return value
+
+
+def _read_profile_allowed_operations(
+    values: dict[str, Any],
+) -> frozenset[CrudOperation]:
+    """Read an optional CRUD allow-list from a JSON profile.
+
+    Profiles created before this setting existed retain their current behavior by
+    allowing all operations. An explicitly empty list is valid and blocks every
+    CLI command.
+    """
+    value = values.get("ALLOWED_OPERATIONS")
+    if value is None:
+        return ALL_CRUD_OPERATIONS
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise ValueError(
+            "ALLOWED_OPERATIONS must be an array containing CRUD operation names."
+        )
+
+    try:
+        return frozenset(CrudOperation(item.lower()) for item in value)
+    except ValueError as exc:
+        allowed = ", ".join(operation.value for operation in CrudOperation)
+        raise ValueError(
+            f"ALLOWED_OPERATIONS contains an unknown operation. Allowed values: {allowed}."
+        ) from exc
 
 
 def _read_optional_int(name: str) -> int | None:

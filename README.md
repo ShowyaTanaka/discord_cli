@@ -20,7 +20,7 @@ discord-cli --profile work guilds
 discord-cli --profile-file-name /path/to/profile.json --profile work messages
 ```
 
-設定ファイルの形式は次のとおりです。各プロファイルには `DISCORD_BOT_TOKEN` が必須で、ID と取得件数は任意です。
+設定ファイルの形式は次のとおりです。各プロファイルには `DISCORD_BOT_TOKEN` が必須で、ID と取得件数は任意です。`ALLOWED_OPERATIONS` にはプロファイルで許可する CRUD 操作を指定します。
 
 ```json
 {
@@ -29,11 +29,22 @@ discord-cli --profile-file-name /path/to/profile.json --profile work messages
       "DISCORD_BOT_TOKEN": "your-bot-token",
       "DEFAULT_GUILD_ID": 123456789012345678,
       "DEFAULT_CHANNEL_ID": 123456789012345678,
-      "MESSAGE_FETCH_LIMIT": 20
+      "MESSAGE_FETCH_LIMIT": 20,
+      "ALLOWED_OPERATIONS": ["read", "create"]
     }
   }
 }
 ```
+
+`ALLOWED_OPERATIONS` に指定できる値は `create`、`read`、`update`、`delete` です。現在のコマンドは以下に分類されます。プロファイルで許可されていない分類のコマンドは、Discord へログインする前に拒否されます。
+
+| 操作 | コマンド |
+| --- | --- |
+| `read` | `guilds`, `channels`, `messages`, `message` |
+| `create` | `post`, `create-channel`, `create-thread` |
+| `update` / `delete` | 将来追加する更新・削除コマンド用 |
+
+`ALLOWED_OPERATIONS` を省略した既存プロファイルは、後方互換性のため全 CRUD 操作を許可します。空配列 `[]` を指定するとすべての操作を拒否します。
 
 設定ファイルを置かない場合は、従来どおり `.env` または環境変数から読み込みます。`DISCORD_CLI_PROFILE` を設定すると `--profile` の既定値を変更できます。
 

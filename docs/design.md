@@ -19,11 +19,12 @@
 - `discord.Client.login()` 後に `discord.py` の REST API を利用して処理し、即終了する
 - Gateway キャッシュへの依存を避け、`fetch_guilds`、`fetch_guild`、`fetch_channel`、`fetch_message`、`history` を使う
 - JSON 設定ファイルのプロファイルで Bot ごとの接続情報を管理し、最小限の Intents 設定を採用する
+- プロファイルの CRUD 操作 allow-list を、Discord API 接続前に必ず検証する
 
 ## モジュール構成
 
 - `src/discord_cli/config.py`
-  - `profile.json` の選択プロファイルを読み込み、CLI のデフォルト設定を解決する。設定ファイルがない場合は `.env` と環境変数へフォールバックする
+  - `profile.json` の選択プロファイルを読み込み、CLI のデフォルト設定と CRUD 操作の許可範囲を解決する。設定ファイルがない場合は `.env` と環境変数へフォールバックする
 - `src/discord_cli/models.py`
   - Service と Repository 間で扱うドメインデータ構造を定義する
 - `src/discord_cli/repository.py`
@@ -192,6 +193,17 @@ forum channel の場合:
 - `DEFAULT_GUILD_ID`: 任意。`channels` の既定値
 - `DEFAULT_CHANNEL_ID`: 任意。`messages` と `post` の既定値
 - `MESSAGE_FETCH_LIMIT`: 任意。既定 20
+
+## プロファイル操作制限
+
+プロファイルの `ALLOWED_OPERATIONS` は `create`、`read`、`update`、`delete` の配列です。コマンドと必要な操作は次のとおりです。
+
+| CRUD 操作 | コマンド |
+| --- | --- |
+| `read` | `guilds`, `channels`, `messages`, `message` |
+| `create` | `post`, `create-channel`, `create-thread` |
+
+CLI はコマンドを実行する前、かつ Discord へログインする前に、必要な操作が `ALLOWED_OPERATIONS` に含まれるか確認します。含まれない場合はエラーにして処理を開始しません。未指定の既存プロファイルは全操作を許可し、空配列は全操作を拒否します。
 
 ## エラーハンドリング
 
